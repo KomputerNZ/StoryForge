@@ -26,3 +26,12 @@ src-tauri/gen/schemas/
 /result
 /result-*
 .direnv/
+
+# AUR / makepkg
+packaging/aur/src/
+packaging/aur/pkg/
+packaging/aur/*.deb
+packaging/aur/*.pkg.tar.*
+
+# Local Tauri updater signing keys
+.tauri/
