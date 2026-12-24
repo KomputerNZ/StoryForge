@@ -11,6 +11,21 @@ interface SwitchThemeOptions {
 }
 
 /**
+ * Linux desktop WebKitGTK exposes View Transitions, but Story Forge sets
+ * `WEBKIT_DISABLE_DMABUF_RENDERER=1` there and `startViewTransition()` then
+ * aborts the web process. Android is excluded so Chrome on Android can keep
+ * the reveal.
+ */
+export function canRevealThemeWithViewTransition(
+  hasViewTransition: boolean = typeof document !== "undefined" &&
+    typeof document.startViewTransition === "function",
+  userAgent: string = typeof navigator !== "undefined" ? navigator.userAgent : "",
+): boolean {
+  if (!hasViewTransition) return false;
+  return !(/\bLinux\b/.test(userAgent) && !/\bAndroid\b/.test(userAgent));
+}
+
+/**
  * Switch the theme with a clip-path circle reveal when the View Transitions
  * API is available, and a plain switch when it is not. The `data-theme-vt`
  * flag keeps the page out of its own snapshot group so the reveal covers the
@@ -25,7 +40,7 @@ export function switchTheme(
     setTheme(nextTheme);
   };
 
-  if (typeof document.startViewTransition !== "function") {
+  if (!canRevealThemeWithViewTransition()) {
     applyTheme();
     return;
   }
