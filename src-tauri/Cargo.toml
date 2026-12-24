@@ -2,7 +2,7 @@
 name = "StoryForge"
 version = "2.0.17"
 description = "Vintage Story launcher and mod manager"
-authors = ["lovelesscodes"]
+authors = ["lovelesscodes", "KomputerNZ"]
 edition = "2021"
 rust-version = "1.90"
 

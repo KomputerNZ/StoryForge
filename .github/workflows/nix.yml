@@ -29,7 +29,7 @@ jobs:
   # A full `nix build` compiles the whole app in about 25 minutes, and every
   # commit produces a new derivation, so a shared cache cannot carry a PR
   # between commits. What it does carry is the commit that lands on `release`:
-  # `nix run github:LovelessCodes/StoryForge` then substitutes the build most
+  # `nix run github:KomputerNZ/StoryForge` then substitutes the build most
   # users would otherwise compile themselves. Pull requests that only change the
   # dependency lock get the fast checks below; anything touching the packaging
   # itself still builds fully, and pushes and manual runs always do.
@@ -124,8 +124,15 @@ jobs:
           pathsToPush: ./result
           skipPush: ${{ github.event_name == 'pull_request' }}
 
-      - name: Lock flake
-        run: nix flake lock && cat flake.lock
+      - name: Check flake.lock is current
+        run: |
+          set -euo pipefail
+          cp flake.lock flake.lock.committed
+          nix flake lock
+          if ! diff -u flake.lock.committed flake.lock; then
+            echo "flake.lock is stale; run nix flake lock and commit the result."
+            exit 1
+          fi
 
       - name: Build
         run: nix build .# --print-build-logs --accept-flake-config

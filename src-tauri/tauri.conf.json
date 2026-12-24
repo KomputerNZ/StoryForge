@@ -11,10 +11,8 @@
   },
   "plugins": {
     "updater": {
-      "endpoints": [
-        "https://github.com/lovelesscodes/storyforge/releases/latest/download/latest.json"
-      ],
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhGMEI3NzE4QkNBOTUxNTUKUldSVlVhbThHSGNMais2dzluVDdrQTJ1WWg5M3laWnlYVlNuZ09lMGluU1h1L0RRVnNvTjBhM08K"
+      "endpoints": ["https://github.com/KomputerNZ/StoryForge/releases/latest/download/latest.json"],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDIwQzZGQzY4RTcwOEY0QjUKUldTMTlBam5hUHpHSURYT1pkVFJUclMvejR1enhUMVJZNHg5R210dGNKQS9sRU9NMFZIUDN6MDQK"
     },
     "deep-link": {
       "desktop": {

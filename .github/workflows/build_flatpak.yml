@@ -2,6 +2,10 @@ name: "Build and publish Flatpak"
 
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach the Flatpak bundle to"
+        required: true
   push:
     tags:
       - "storyforge-v[0-9]+.[0-9]+.[0-9]+"
@@ -10,6 +14,9 @@ on:
 permissions:
   contents: read
 
+env:
+  RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
 jobs:
   node-modules:
     name: Bundle node_modules
@@ -17,6 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
+          ref: ${{ env.RELEASE_TAG }}
           persist-credentials: false
 
       - name: setup bun
@@ -52,6 +60,7 @@ jobs:
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
+          ref: ${{ env.RELEASE_TAG }}
           persist-credentials: false
 
       - name: Mark workspace as safe for git
@@ -69,8 +78,8 @@ jobs:
           echo $DATE
           RELEASE=$(echo $VERSION | cut -c 1-)
           echo $RELEASE
-          sed -i "s/FLATPAK_VERSION/${RELEASE}/g" io.github.LovelessCodes.StoryForge.metainfo.xml
-          sed -i "s/FLATPAK_DATE/${DATE}/g" io.github.LovelessCodes.StoryForge.metainfo.xml
+          sed -i "s/FLATPAK_VERSION/${RELEASE}/g" io.github.KomputerNZ.StoryForge.metainfo.xml
+          sed -i "s/FLATPAK_DATE/${DATE}/g" io.github.KomputerNZ.StoryForge.metainfo.xml
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -78,8 +87,8 @@ jobs:
 
       - uses: flatpak/flatpak-github-actions/flatpak-builder@401fe28a8384095fc1531b9d320b292f0ee45adb
         with:
-          bundle: io.github.LovelessCodes.StoryForge-v${{ steps.version.outputs.value }}.flatpak
-          manifest-path: io.github.LovelessCodes.StoryForge.yml
+          bundle: io.github.KomputerNZ.StoryForge-v${{ steps.version.outputs.value }}.flatpak
+          manifest-path: io.github.KomputerNZ.StoryForge.yml
           # Stable key: the cache is the flatpak-builder build state, reused
           # across releases (bump the suffix to force a cold build).
           cache-key: flatpak-builder-v1
@@ -89,23 +98,30 @@ jobs:
           VERSION: ${{ steps.version.outputs.value }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="storyforge-v${VERSION}"
-          FILE=io.github.LovelessCodes.StoryForge-v${VERSION}.flatpak
-          if [[ "$VERSION" == *-rc* ]]; then
-            BODY="⚠️ Release candidate — not recommended for general use."
-            PRERELEASE_FLAG="--prerelease"
-          else
-            BODY="See the assets to download this version and install."
-            PRERELEASE_FLAG=""
+          set -euo pipefail
+          TAG="${RELEASE_TAG}"
+          FILE="io.github.KomputerNZ.StoryForge-v${VERSION}.flatpak"
+          id=""
+          for i in $(seq 1 90); do
+            id=$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq --arg tag "$TAG" '.[] | select(.tag_name == $tag) | .id' | head -n1)
+            if [ -n "$id" ]; then
+              break
+            fi
+            echo "Waiting for draft release ${TAG} (${i}/90)..."
+            sleep 10
+          done
+          if [ -z "$id" ]; then
+            echo "Publish did not create draft release ${TAG}."
+            exit 1
           fi
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release ${TAG} doesn't exist. Creating draft..."
-            gh release create "$TAG" "$FILE" \
-              --title "$TAG" \
-              --notes "$BODY" \
-              --draft \
-              $PRERELEASE_FLAG
-          else
-            echo "Release ${TAG} exists. Uploading asset..."
-            gh release upload "$TAG" "$FILE" --clobber
+          existing=$(gh api "repos/${GITHUB_REPOSITORY}/releases/${id}/assets?per_page=100" --jq --arg name "$FILE" '.[] | select(.name == $name) | .id' | head -n1)
+          if [ -n "$existing" ]; then
+            echo "Replacing existing ${FILE}"
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/assets/${existing}"
           fi
+          echo "Uploading ${FILE} to ${TAG}"
+          curl --fail-with-body -sS -X POST \
+            -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+            -H "Content-Type: application/octet-stream" \
+            --data-binary "@${FILE}" \
+            "https://uploads.github.com/repos/${GITHUB_REPOSITORY}/releases/${id}/assets?name=${FILE}"

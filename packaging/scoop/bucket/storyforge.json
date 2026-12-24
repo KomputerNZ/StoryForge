@@ -6,7 +6,7 @@
   "license": "GPL-3.0-only",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/LovelessCodes/StoryForge/releases/download/storyforge-v2.0.17/Story.Forge_2.0.17_x64-setup.exe#/dl.7z",
+      "url": "https://github.com/KomputerNZ/StoryForge/releases/download/storyforge-v2.0.17/Story.Forge_2.0.17_x64-setup.exe#/dl.7z",
       "hash": "20a3336f4e1042a289f14297c5c4396ad9b77b4df6dad6b0b24715fcb429b5ec"
     }
   },
@@ -25,13 +25,13 @@
     ]
   ],
   "checkver": {
-    "github": "https://github.com/LovelessCodes/StoryForge",
+    "github": "https://github.com/KomputerNZ/StoryForge",
     "regex": "storyforge-v([\\d.]+)"
   },
   "autoupdate": {
     "architecture": {
       "64bit": {
-        "url": "https://github.com/LovelessCodes/StoryForge/releases/download/storyforge-v$version/Story.Forge_$version_x64-setup.exe#/dl.7z"
+        "url": "https://github.com/KomputerNZ/StoryForge/releases/download/storyforge-v$version/Story.Forge_$version_x64-setup.exe#/dl.7z"
       }
     }
   }

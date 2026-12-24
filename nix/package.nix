@@ -75,7 +75,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   meta = {
     description = "A modern desktop launcher and mod manager for Vintage Story";
-    homepage = "https://github.com/LovelessCodes/StoryForge";
+    homepage = "https://github.com/KomputerNZ/StoryForge";
     license = lib.licenses.gpl3Only;
     platforms = lib.platforms.linux ++ lib.platforms.darwin;
     mainProgram = "StoryForge";

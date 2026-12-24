@@ -12,7 +12,7 @@
  * Flags:
  *   --tag <tag>     release tag to publish (required, e.g. storyforge-v2.0.2)
  *   --modid <id>    ModDB mod id (default: 5894)
- *   --repo <o/r>    GitHub repo (default: LovelessCodes/StoryForge)
+ *   --repo <o/r>    GitHub repo (default: KomputerNZ/StoryForge)
  *   --zip <path>    use an existing zip instead of building one from the release assets
  *   --dry-run       run the whole pipeline except the upload POST
  *   --force         allow re-upload when the version already exists, and RC tags
@@ -65,7 +65,7 @@ function parseArgs(argv: string[]): Options {
   const args: Options = {
     tag: null,
     modid: "5894",
-    repo: "LovelessCodes/StoryForge",
+    repo: "KomputerNZ/StoryForge",
     zip: null,
     dryRun: false,
     force: false,

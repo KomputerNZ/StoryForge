@@ -1,11 +1,11 @@
-# Flatpak / Flathub preparation
+# Flatpak preparation
 
 Two manifests exist:
 
-| File                                                       | Used for                                                                                                                                                                                                                                                            |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/io.github.LovelessCodes.StoryForge.yml` (repo root)      | The Flatpak bundle attached to GitHub releases (`build_flatpak.yml`). Also fully offline: the workflow bundles `node_modules-x64.tar.gz` and passes it as a local source; Rust crates come from `cargo-sources.json`. The app source stays on the `release` branch. |
-| `packaging/flatpak/io.github.LovelessCodes.StoryForge.yml` | The **Flathub-ready** variant. Same offline setup with tag-pinned, immutable sources and per-arch deps.                                                                                                                                                             |
+| File                                                    | Used for                                                                                                                                                                                                                                                            |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/io.github.KomputerNZ.StoryForge.yml` (repo root)      | The Flatpak bundle attached to GitHub releases (`build_flatpak.yml`). Also fully offline: the workflow bundles `node_modules-x64.tar.gz` and passes it as a local source; Rust crates come from `cargo-sources.json`. The app source stays on the `release` branch. |
+| `packaging/flatpak/io.github.KomputerNZ.StoryForge.yml` | The offline variant with tag-pinned, immutable sources and per-arch deps. Kept in-tree for local lint and builds. This fork does not submit to Flathub.                                                                                                             |
 
 ## How offline dependencies work
 
@@ -14,7 +14,7 @@ Two manifests exist:
   in the same file). CI fails if it drifts from `Cargo.lock`; regenerate after
   lockfile changes:
   ```sh
-  uv run https://raw.githubusercontent.com/flatpak/flatpak-builder-tools/refs/heads/master/cargo/flatpak-cargo-generator.py \
+  uv run https://raw.githubusercontent.com/flatpak/flatpak-builder-tools/41c20aa10819cdb2a4f3ca171758a96d1955c018/cargo/flatpak-cargo-generator.py \
     src-tauri/Cargo.lock -o packaging/flatpak/cargo-sources.json
   ```
 - **Frontend:** `node_modules-{x64,arm64}.tar.gz` are attached to every GitHub
@@ -29,35 +29,16 @@ Two manifests exist:
    `node_modules-x64.tar.gz` and `node_modules-arm64.tar.gz` and prints their
    hashes (see the run log).
 2. Regenerate `cargo-sources.json` if `src-tauri/Cargo.lock` changed.
-3. In `io.github.LovelessCodes.StoryForge.yml`:
+3. In `io.github.KomputerNZ.StoryForge.yml`:
    - bump the `sed` version/date in the `StoryForge` module,
    - bump the three archive URLs (app tarball + both `node_modules` bundles)
      and their `sha256` values (app tarball hash: `shasum -a 256` of
-     `https://github.com/LovelessCodes/StoryForge/archive/refs/tags/storyforge-v<version>.tar.gz`).
-4. Future updates of the app tarball / node_modules / bun zips are proposed
-   automatically on Flathub by the external-data checker via `x-checker-data`.
+     `https://github.com/KomputerNZ/StoryForge/archive/refs/tags/storyforge-v<version>.tar.gz`).
 
-## Submitting (human step)
+## Local build
 
-Flathub's policy prohibits AI tools or agents from opening/automating submission
-pull requests or writing their messages, and the manifest itself should be
-reviewed and owned by a human before submission. The technical pieces are ready
-in this directory:
-
-- Copy `io.github.LovelessCodes.StoryForge.yml`, `cargo-sources.json`, and the
-  contents of `shared-modules/libayatana-appindicator/` (plus
-  `shared-modules/libayatana-appindicator/libayatana-appindicator-gtk3.json`
-  path layout) into a PR against `flathub/flathub`'s `new-pr` branch, titled
-  `Add io.github.LovelessCodes.StoryForge`.
-- CI (`Flatpak Prep` workflow) lints the manifest with `flatpak-builder-lint`
-  on every change; build it locally on a Linux machine with
-  `flatpak run --command=flathub-build org.flatpak.Builder --install <manifest>`
-  before submitting.
-- `org.freedesktop.Sdk.Extension.rust-stable` on GNOME 50 provides rustc 1.98,
-  which satisfies the app's `rust-version = 1.90`.
-
-Open review questions to be ready for: `--device=all` justification (gamepad /
-game processes), `--filesystem=xdg-documents` justification (world/save import),
-and the node_modules-bundle approach for bun (there is no
-`flatpak-node-generator` support for bun yet — mention the bundle hashes are
-pinned and the upstream tooling gap).
+CI (`Flatpak Prep` workflow) lints the manifest with `flatpak-builder-lint`
+on every change; build it locally on a Linux machine with
+`flatpak run --command=flathub-build org.flatpak.Builder --install <manifest>`.
+`org.freedesktop.Sdk.Extension.rust-stable` on GNOME 50 provides rustc 1.98,
+which satisfies the app's `rust-version = 1.90`.

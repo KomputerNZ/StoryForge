@@ -282,7 +282,7 @@ function BehaviourCard() {
 }
 
 /** Where a Flatpak bundle that has no updater has to be downloaded from. */
-const RELEASES_PAGE = "https://github.com/LovelessCodes/StoryForge/releases/latest";
+const RELEASES_PAGE = "https://github.com/KomputerNZ/StoryForge/releases/latest";
 
 function UpdatesCard() {
   const { t } = useTranslation();

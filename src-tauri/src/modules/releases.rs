@@ -13,9 +13,8 @@ use tauri::{command, State};
 use super::errors::UiError;
 use crate::log_error;
 
-const LATEST_RELEASE_API: &str =
-    "https://api.github.com/repos/LovelessCodes/StoryForge/releases/latest";
-const RELEASES_PAGE: &str = "https://github.com/LovelessCodes/StoryForge/releases/latest";
+const LATEST_RELEASE_API: &str = "https://api.github.com/repos/KomputerNZ/StoryForge/releases/latest";
+const RELEASES_PAGE: &str = "https://github.com/KomputerNZ/StoryForge/releases/latest";
 
 #[derive(Serialize)]
 pub struct LatestRelease {

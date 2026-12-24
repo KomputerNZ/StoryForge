@@ -13,6 +13,8 @@ on:
       - "**.json"
       - "**.css"
       - "**.scss"
+      - "bun.lock"
+      - ".github/workflows/code_quality.yml"
   pull_request:
     branches:
       - release
@@ -24,9 +26,17 @@ on:
       - "**.json"
       - "**.css"
       - "**.scss"
+      - "bun.lock"
+      - ".github/workflows/code_quality.yml"
     types:
       - opened
       - synchronize
+      - reopened
+      - ready_for_review
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   lint:
@@ -45,7 +55,7 @@ jobs:
           no-cache: true
 
       - name: install dependencies
-        run: bun install
+        run: bun install --frozen-lockfile
 
       - name: Typecheck
         run: bun run typecheck

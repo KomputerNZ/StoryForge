@@ -5,10 +5,10 @@
    <br />
    <br />
    <a href="/actions">
-      <img src="https://img.shields.io/github/actions/workflow/status/lovelesscodes/storyforge/publish.yml?branch=release&label=build&style=flat-square" alt="Build Status" />
+      <img src="https://img.shields.io/github/actions/workflow/status/KomputerNZ/StoryForge/publish.yml?branch=release&label=build&style=flat-square" alt="Build Status" />
    </a>
    <a href="/LICENSE">
-      <img src="https://img.shields.io/github/license/lovelesscodes/storyforge?color=brightgreen&style=flat-square" alt="License" />
+      <img src="https://img.shields.io/github/license/KomputerNZ/StoryForge?color=brightgreen&style=flat-square" alt="License" />
    </a><br />
    <a href="https://discord.gg/gByx63peUC">
       <img src="https://img.shields.io/badge/join-discord-5865F2?style=flat-square&logo=discord&logoColor=fff" alt="Join Discord" />
@@ -17,7 +17,7 @@
       <img src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-blue?style=flat-square" alt="Platforms" />
    </a>
    <a href="/releases/latest">
-      <img src="https://img.shields.io/github/downloads/lovelesscodes/storyforge/total?color=fff&style=flat-square&logo=github" alt="Download total" />
+      <img src="https://img.shields.io/github/downloads/KomputerNZ/StoryForge/total?color=fff&style=flat-square&logo=github" alt="Download total" />
    </a>
 </p>
 
@@ -29,22 +29,20 @@ settings), browse and update mods, join servers, host dedicated servers, and edi
 
 ## Install
 
-Every file in the table is attached to the [latest release](https://github.com/LovelessCodes/StoryForge/releases/latest).
+Every file in the table is attached to the [latest release](https://github.com/KomputerNZ/StoryForge/releases/latest).
 
-| Platform    | Channel         | How                                                                                                              |
-| ----------- | --------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Windows     | Installer       | `Story.Forge_<version>_x64-setup.exe`                                                                            |
-| Windows     | MSI             | `Story.Forge_<version>_x64_en-US.msi`                                                                            |
-| Windows     | Scoop           | `scoop bucket add lovelesscodes https://github.com/LovelessCodes/scoop-bucket`<br>`scoop install storyforge`     |
-| Windows     | WinGet          | `winget install LovelessCodes.StoryForge` — the manifest is still in review upstream                             |
-| macOS       | Homebrew        | `brew trust lovelesscodes/tap`<br>`brew install --cask lovelesscodes/tap/storyforge`                             |
-| macOS       | DMG             | `Story.Forge_<version>_aarch64.dmg` (Apple silicon) or `_x64.dmg` (Intel)                                        |
-| Linux       | Flatpak         | `flatpak install --bundle io.github.LovelessCodes.StoryForge-v<version>.flatpak` — Flathub submission is pending |
-| Linux       | AppImage        | `Story.Forge_<version>_amd64.AppImage` or `_aarch64.AppImage`                                                    |
-| Linux       | Debian/Ubuntu   | `Story.Forge_<version>_amd64.deb` (or `_arm64.deb`)                                                              |
-| Linux       | Fedora/openSUSE | `Story.Forge-<version>-1.x86_64.rpm` (or `.aarch64.rpm`)                                                         |
-| Linux       | Arch            | `makepkg -si` in [`packaging/aur/`](packaging/aur) of a clone — the AUR package is not published yet             |
-| Linux/macOS | Nix             | `nix run github:LovelessCodes/StoryForge` — see [Nix](#nix)                                                      |
+| Platform    | Channel         | How                                                                           |
+| ----------- | --------------- | ----------------------------------------------------------------------------- |
+| Windows     | Installer       | `Story.Forge_<version>_x64-setup.exe`                                         |
+| Windows     | MSI             | `Story.Forge_<version>_x64_en-US.msi`                                         |
+| Windows     | Portable        | `Story.Forge_<version>_x64-portable.zip`                                      |
+| macOS       | DMG             | `Story.Forge_<version>_aarch64.dmg` (Apple silicon) or `_x64.dmg` (Intel)     |
+| Linux       | Flatpak         | `flatpak install --bundle io.github.KomputerNZ.StoryForge-v<version>.flatpak` |
+| Linux       | AppImage        | `Story.Forge_<version>_amd64.AppImage` or `_aarch64.AppImage`                 |
+| Linux       | Debian/Ubuntu   | `Story.Forge_<version>_amd64.deb` (or `_arm64.deb`)                           |
+| Linux       | Fedora/openSUSE | `Story.Forge-<version>-1.x86_64.rpm` (or `.aarch64.rpm`)                      |
+| Linux       | Arch            | `makepkg -si` in [`packaging/aur/`](packaging/aur) of a clone                 |
+| Linux/macOS | Nix             | `nix run github:KomputerNZ/StoryForge` — see [Nix](#nix)                         |
 
 > [!WARNING]
 > **macOS Users:** Story Forge is not notarized yet, so macOS Gatekeeper may block it from launching. After installing, run the following in your terminal to allow the app:
@@ -54,9 +52,10 @@ Every file in the table is attached to the [latest release](https://github.com/L
 > ```
 
 > [!NOTE]
-> Updates follow the channel you installed with. The installer, MSI, DMG, AppImage, `.deb`
-> and `.rpm` builds update themselves from inside the app; the Flatpak comes from Flathub/
-> `flatpak update`, and Homebrew, Scoop and Nix are updated by their own tool.
+> Updates follow the channel you installed with. The installer, MSI, portable zip, DMG,
+> AppImage, `.deb` and `.rpm` builds update themselves from inside the app; a Flatpak
+> bundle installed by hand is updated by downloading a newer bundle from GitHub Releases;
+> Nix is updated by rebuilding the flake.
 
 ## Concepts
 
@@ -191,8 +190,8 @@ bun run check:i18n        # keys, {{placeholders}} and <Trans> tags across all l
 A flake is available for `x86_64-linux`, `aarch64-linux` and Apple Silicon macOS:
 
 ```sh
-nix build github:LovelessCodes/StoryForge   # build (./result)
-nix run github:LovelessCodes/StoryForge     # Linux: build and launch
+nix build github:KomputerNZ/StoryForge   # build (./result)
+nix run github:KomputerNZ/StoryForge     # Linux: build and launch
 nix develop                                 # dev shell with Bun, Rust and the Tauri prerequisites
 ```
 
@@ -201,17 +200,13 @@ with [bun2nix](https://github.com/nix-community/bun2nix) — after changing `bun
 regenerate `bun.nix` from the dev shell with `bun2nix -o bun.nix`. Intel Macs are not supported
 (nixpkgs dropped `x86_64-darwin` in 26.11).
 
-The first build compiles the whole app (~25 minutes). Builds of the `release` branch are pushed to
-the `storyforge` [Cachix](https://cachix.org) cache, so a released commit substitutes instead of
-compiling. The cache and its public key are already listed in the flake's `nixConfig`, but Nix
-ignores that unless it trusts it, so either opt in once per machine:
+The first build compiles the whole app (~25 minutes). The flake still lists the upstream
+`storyforge` [Cachix](https://cachix.org) cache, but this fork does not push to it, so a
+`nix run` of KomputerNZ/StoryForge compiles unless you configure a cache of your own.
 
 ```sh
-cachix use storyforge                     # plain `nix run` then substitutes
-nix run --accept-flake-config github:LovelessCodes/StoryForge   # or let the flake configure Nix
+nix run --accept-flake-config github:KomputerNZ/StoryForge
 ```
-
-Only commits that land on `release` are pushed from CI; pull-request builds are never cached.
 
 ## Development
 
@@ -241,10 +236,26 @@ App data lives in the platform app-data directory (macOS: `~/Library/Application
 with `profiles/`, `versions/`, `hosted-servers/`, logs and settings inside. Both the profiles
 and versions folders can be relocated in Settings.
 
+### Fork release setup
+
+This fork publishes installers on GitHub Releases only. Before tagging
+`storyforge-v*`:
+
+1. Store the local updater keypair as repository secrets. The private key and
+   password were generated into the gitignored `.tauri/` directory:
+   - `TAURI_SIGNING_PRIVATE_KEY` — contents of `.tauri/storyforge.key`
+   - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` — contents of `.tauri/storyforge.key.password`
+2. Enable **Settings → Actions → General → Allow GitHub Actions to create and
+   approve pull requests** so the Screenshots workflow can open its refresh PR.
+3. Enable Issues on the repository so the Flatpak metainfo bugtracker URL works.
+
+Do not copy the original project's WinGet, packaging, AUR, Discord, or ModDB
+secrets onto this fork.
+
 ### Notes
 
-- The updater endpoint still points at the original project's release feed; the version is ahead
-  of it so no downgrade is offered.
+- The updater endpoint reads GitHub Releases on `KomputerNZ/StoryForge`. Builds from this fork
+  do not auto-update from the original project's releases.
 - `STORYFORGE_OPTIMUM_ORIGIN` (`http://127.0.0.1:<port>`) and `STORYFORGE_OPTIMUM_RID`
   (`linux-x64`/`win-x64`) point the Optimum install flow at a local origin so it can be exercised
   on a machine Optimum publishes no overlay for. The origin is honoured only for loopback

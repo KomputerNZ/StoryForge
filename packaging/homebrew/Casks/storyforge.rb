@@ -5,10 +5,10 @@ cask "storyforge" do
          intel: "28e8cc09aa723ae58c398fb91c9702e2e82af59f271175677ceefa80717e7c43"
 
   on_arm do
-    url "https://github.com/LovelessCodes/StoryForge/releases/download/storyforge-v#{version}/Story.Forge_#{version}_aarch64.dmg"
+    url "https://github.com/KomputerNZ/StoryForge/releases/download/storyforge-v#{version}/Story.Forge_#{version}_aarch64.dmg"
   end
   on_intel do
-    url "https://github.com/LovelessCodes/StoryForge/releases/download/storyforge-v#{version}/Story.Forge_#{version}_x64.dmg"
+    url "https://github.com/KomputerNZ/StoryForge/releases/download/storyforge-v#{version}/Story.Forge_#{version}_x64.dmg"
   end
 
   name "Story Forge"

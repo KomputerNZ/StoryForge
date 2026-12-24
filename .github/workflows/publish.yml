@@ -2,14 +2,21 @@ name: "Publish"
 
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build (e.g. storyforge-v2.0.17)"
+        required: true
   push:
     tags:
       - "storyforge-v[0-9]+.[0-9]+.[0-9]+"
       - "storyforge-v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+"
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
 
 jobs:
   build-tauri:
@@ -20,20 +27,31 @@ jobs:
       matrix:
         include:
           - platform: "macos-latest" # for Arm based macs (M1 and above).
+            os: macOS
+            arch: ARM64
             args: "--target aarch64-apple-darwin"
           - platform: "macos-latest" # for Intel based macs.
+            os: macOS
+            arch: ARM64
             args: "--target x86_64-apple-darwin"
           - platform: "ubuntu-22.04"
+            os: Linux
+            arch: X64
             args: ""
-          - platform: "ubuntu-22.04-arm" # Only available in public repos.
+          - platform: "ubuntu-22.04-arm"
+            os: Linux
+            arch: ARM64
             args: ""
           - platform: "windows-latest"
+            os: Windows
+            arch: X64
             args: ""
 
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
+          ref: ${{ env.RELEASE_TAG }}
           persist-credentials: false
 
       - name: setup bun
@@ -53,6 +71,12 @@ jobs:
         with:
           toolchain: stable
           targets: ${{ matrix.args == '--target aarch64-apple-darwin' && 'aarch64-apple-darwin' || 'x86_64-apple-darwin' }}
+
+      - name: install Rust stable (windows only)
+        uses: dtolnay/rust-toolchain@7e38f4b43b4db5c8dd498af069a4f6196df1d067 # v1
+        if: matrix.platform == 'windows-latest'
+        with:
+          toolchain: stable
 
       - name: Rust cache
         uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
@@ -93,17 +117,17 @@ jobs:
       # compile, its `sharun.rs` passes a `Vec<u8>` where
       # `write_and_make_executable` takes `&[u8]`.
       - name: Override tauri-cli with custom AppImage format (Linux)
-        if: matrix.platform == 'ubuntu-22.04'
+        if: matrix.platform == 'ubuntu-22.04' || matrix.platform == 'ubuntu-22.04-arm'
         run: cargo install tauri-cli --git https://github.com/tauri-apps/tauri --rev 3b69f584e3a32a8607e0c2aa6543a88511085bfb --force
 
       - name: install frontend dependencies
-        run: bun install
+        run: bun install --frozen-lockfile
 
-      # The release body is the changelog entry for this version: the same
-      # text the ModDB pipeline and Discord take from a published release.
-      # Without this step the draft carries the placeholder below and has to
-      # be corrected by hand after publishing.
+      # The release body is the changelog entry for this version. Without this
+      # step the draft carries the placeholder below and has to be corrected by
+      # hand after publishing.
       - name: Read the changelog entry
+        id: changelog
         shell: bash
         run: |
           version=$(node -p "require('./package.json').version")
@@ -116,11 +140,12 @@ jobs:
             echo "::warning::CHANGELOG.md has no entry for $version; using the placeholder release body."
             notes="See the assets to download this version and install."
           fi
+          delimiter="RELEASE_BODY_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}"
           {
-            echo "RELEASE_BODY<<__RELEASE_BODY_EOF__"
+            echo "notes<<${delimiter}"
             printf '%s\n' "$notes"
-            echo "__RELEASE_BODY_EOF__"
-          } >> "$GITHUB_ENV"
+            echo "${delimiter}"
+          } >> "$GITHUB_OUTPUT"
 
       # Zed-style Linux size pass: link the release binary with LLD and
       # enable safe ICF; -addrsig emits address-significance tables so only
@@ -139,16 +164,15 @@ jobs:
         with:
           tagName: storyforge-v__VERSION__ # the action automatically replaces \_\_VERSION\_\_ with the app version.
           releaseName: "Story Forge v__VERSION__"
-          releaseBody: ${{ contains(github.ref_name, '-rc.') && '⚠️ Release candidate — not recommended for general use.' || env.RELEASE_BODY }}
+          releaseBody: ${{ contains(env.RELEASE_TAG, '-rc.') && '⚠️ Release candidate — not recommended for general use.' || steps.changelog.outputs.notes }}
           releaseDraft: true
-          tauriScript: ${{ (matrix.platform == 'ubuntu-22.04') && 'cargo tauri' || '' }}
-          prerelease: ${{ contains(github.ref_name, '-rc.') }}
+          tauriScript: ${{ (matrix.platform == 'ubuntu-22.04' || matrix.platform == 'ubuntu-22.04-arm') && 'cargo tauri' || '' }}
+          prerelease: ${{ contains(env.RELEASE_TAG, '-rc.') }}
           args: ${{ matrix.args }}
 
       # Tauri embeds the frontend and declares no sidecar resources, so the
       # release exe is self-contained and a plain zip of it is a legitimate
-      # portable build — that is what the Scoop manifest consumes
-      # (packaging/scoop/). Only the WebView2 runtime has to be present, which
+      # portable build. Only the WebView2 runtime has to be present, which
       # every supported Windows ships.
       - name: Package the portable Windows build
         if: matrix.platform == 'windows-latest'

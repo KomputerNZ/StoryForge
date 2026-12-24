@@ -87,16 +87,22 @@ jobs:
       - name: Assemble lint workspace
         run: |
           mkdir -p lint
-          cp packaging/flatpak/io.github.LovelessCodes.StoryForge.yml lint/
+          cp packaging/flatpak/io.github.KomputerNZ.StoryForge.yml lint/
           cp packaging/flatpak/cargo-sources.json lint/
           cp -r shared-modules lint/
 
+      - name: Install uv
+        run: |
+          set -euo pipefail
+          curl -LsSf -o /tmp/uv.tar.gz https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-unknown-linux-gnu.tar.gz
+          echo "5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9  /tmp/uv.tar.gz" | sha256sum -c
+          tar -xzf /tmp/uv.tar.gz -C /tmp
+          install -Dm755 /tmp/uv-x86_64-unknown-linux-gnu/uv /usr/local/bin/uv
+
       - name: Check cargo-sources.json is up to date
         run: |
-          curl -LsSf https://astral.sh/uv/install.sh | sh
-          export PATH="$HOME/.local/bin:$PATH"
-          uv run --quiet "https://raw.githubusercontent.com/flatpak/flatpak-builder-tools/refs/heads/master/cargo/flatpak-cargo-generator.py" src-tauri/Cargo.lock -o /tmp/cargo-sources.fresh.json
+          uv run --quiet "https://raw.githubusercontent.com/flatpak/flatpak-builder-tools/41c20aa10819cdb2a4f3ca171758a96d1955c018/cargo/flatpak-cargo-generator.py" src-tauri/Cargo.lock -o /tmp/cargo-sources.fresh.json
           python3 -c 'import json; canon=lambda p: sorted(json.dumps(e,sort_keys=True) for e in json.load(open(p))); a=canon("packaging/flatpak/cargo-sources.json"); b=canon("/tmp/cargo-sources.fresh.json"); print("cargo-sources.json is up to date") if a==b else exit("cargo-sources.json is stale; regenerate with: uv run flatpak-cargo-generator.py src-tauri/Cargo.lock -o packaging/flatpak/cargo-sources.json")'
 
       - name: Run flatpak-builder-lint
-        run: flatpak-builder-lint manifest lint/io.github.LovelessCodes.StoryForge.yml
+        run: flatpak-builder-lint manifest lint/io.github.KomputerNZ.StoryForge.yml
