@@ -42,7 +42,7 @@ Every file in the table is attached to the [latest release](https://github.com/K
 | Linux       | Debian/Ubuntu   | `Story.Forge_<version>_amd64.deb` (or `_arm64.deb`)                           |
 | Linux       | Fedora/openSUSE | `Story.Forge-<version>-1.x86_64.rpm` (or `.aarch64.rpm`)                      |
 | Linux       | Arch            | `makepkg -si` in [`packaging/aur/`](packaging/aur) of a clone                 |
-| Linux/macOS | Nix             | `nix run github:KomputerNZ/StoryForge` — see [Nix](#nix)                         |
+| Linux/macOS | Nix             | `nix run github:KomputerNZ/StoryForge` — see [Nix](#nix)                      |
 
 > [!WARNING]
 > **macOS Users:** Story Forge is not notarized yet, so macOS Gatekeeper may block it from launching. After installing, run the following in your terminal to allow the app:
