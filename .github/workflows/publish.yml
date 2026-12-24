@@ -26,18 +26,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # GitHub's Apple Silicon pool has been cancelling macos-latest jobs
-          # after ~15 minutes without assigning a runner (Nov–Dec 2026).
-          # macos-26-intel is a separate pool with the same macOS 26 image.
-          # Cross-compile Apple Silicon there until ARM capacity recovers.
-          # Intel runners are scheduled to retire in fall 2027.
-          - platform: "macos-26-intel" # Apple Silicon app, cross-compiled.
+          - platform: "macos-latest" # for Arm based macs (M1 and above).
             os: macOS
             arch: ARM64
             args: "--target aarch64-apple-darwin"
-          - platform: "macos-26-intel" # Intel app, native.
+          - platform: "macos-latest" # for Intel based macs.
             os: macOS
-            arch: X64
+            arch: ARM64
             args: "--target x86_64-apple-darwin"
           - platform: "ubuntu-22.04"
             os: Linux
@@ -72,7 +67,7 @@ jobs:
 
       - name: install Rust stable (macos only)
         uses: dtolnay/rust-toolchain@7e38f4b43b4db5c8dd498af069a4f6196df1d067 # v1
-        if: matrix.os == 'macOS'
+        if: matrix.platform == 'macos-latest'
         with:
           toolchain: stable
           targets: ${{ matrix.args == '--target aarch64-apple-darwin' && 'aarch64-apple-darwin' || 'x86_64-apple-darwin' }}
