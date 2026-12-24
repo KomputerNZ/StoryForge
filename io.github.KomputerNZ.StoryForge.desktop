@@ -2,7 +2,7 @@
 Name=StoryForge
 Exec=/app/StoryForge/StoryForge
 Type=Application
-Icon=io.github.LovelessCodes.StoryForge
+Icon=io.github.KomputerNZ.StoryForge
 Categories=Game;AdventureGame;
 Keywords=story;forge;game;vintage;
 MimeType=x-scheme-handler/storyforge;x-scheme-handler/sf;x-scheme-handler/vintagestorymodinstall;

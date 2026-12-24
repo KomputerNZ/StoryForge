@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>io.github.LovelessCodes.StoryForge</id>
+  <id>io.github.KomputerNZ.StoryForge</id>
 
   <name>StoryForge</name>
-  <icon type="stock">io.github.LovelessCodes.StoryForge</icon>
+  <icon type="stock">io.github.KomputerNZ.StoryForge</icon>
   <summary>Story Forge is a modern desktop app for Vintage Story players, designed to make switching between game versions, modpacks, servers, and accounts effortlessly</summary>
 
   <metadata_license>MIT</metadata_license>
   <project_license>GPL-3.0-only</project_license>
 
-  <developer id="io.github.LovelessCodes">
-    <name>LovelessCodes</name>
+  <developer id="io.github.KomputerNZ">
+    <name>KomputerNZ</name>
   </developer>
 
-  <url type="bugtracker">https://github.com/LovelessCodes/StoryForge/issues</url>
+  <url type="bugtracker">https://github.com/KomputerNZ/StoryForge/issues</url>
   <url type="homepage">https://getstoryforge.app/</url>
   <url type="faq">https://getstoryforge.app/#/faq</url>
-  <url type="contribute">https://github.com/LovelessCodes/StoryForge</url>
-  <url type="vcs-browser">https://github.com/LovelessCodes/StoryForge</url>
+  <url type="contribute">https://github.com/KomputerNZ/StoryForge</url>
+  <url type="vcs-browser">https://github.com/KomputerNZ/StoryForge</url>
 
   <description>
     <p>
@@ -39,16 +39,16 @@
     <content_attribute id="social-info">mild</content_attribute>
   </content_rating>
 
-  <launchable type="desktop-id">io.github.LovelessCodes.StoryForge.desktop</launchable>
+  <launchable type="desktop-id">io.github.KomputerNZ.StoryForge.desktop</launchable>
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/LovelessCodes/StoryForge/release/screenshots/profiles.webp</image>
+      <image>https://raw.githubusercontent.com/KomputerNZ/StoryForge/release/screenshots/profiles.webp</image>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/LovelessCodes/StoryForge/release/screenshots/mods.webp</image>
+      <image>https://raw.githubusercontent.com/KomputerNZ/StoryForge/release/screenshots/mods.webp</image>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/LovelessCodes/StoryForge/release/screenshots/hosting.webp</image>
+      <image>https://raw.githubusercontent.com/KomputerNZ/StoryForge/release/screenshots/hosting.webp</image>
     </screenshot>
   </screenshots>
 

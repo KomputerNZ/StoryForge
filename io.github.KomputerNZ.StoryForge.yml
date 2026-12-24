@@ -4,7 +4,7 @@
 # packaging/flatpak/cargo-sources.json. The Flathub-ready variant lives in
 # packaging/flatpak/.
 
-app-id: io.github.LovelessCodes.StoryForge
+app-id: io.github.KomputerNZ.StoryForge
 runtime: org.gnome.Platform
 runtime-version: "51"
 sdk: org.gnome.Sdk
@@ -42,15 +42,15 @@ modules:
     buildsystem: simple
     sources:
       - type: git
-        url: https://github.com/LovelessCodes/StoryForge.git
+        url: https://github.com/KomputerNZ/StoryForge.git
         branch: release
       - type: file
-        path: io.github.LovelessCodes.StoryForge.desktop
+        path: io.github.KomputerNZ.StoryForge.desktop
       - type: file
-        path: io.github.LovelessCodes.StoryForge.metainfo.xml
+        path: io.github.KomputerNZ.StoryForge.metainfo.xml
       - type: file
         path: src-tauri/icons/icon.png
-        dest-filename: io.github.LovelessCodes.StoryForge.png
+        dest-filename: io.github.KomputerNZ.StoryForge.png
       # Bundled by the node_modules job in build_flatpak.yml.
       - type: file
         path: node_modules-x64.tar.gz
@@ -69,17 +69,17 @@ modules:
       # Substitute version & date in metainfo
       - export VERSION=$(git -C ./*StoryForge* describe --tags --abbrev=0 2>/dev/null || echo "1.0.0")
       - export DATE=$(date -u +%Y-%m-%d)
-      - sed -i "s|FLATPAK_VERSION|$VERSION|g; s|FLATPAK_DATE|$DATE|g" io.github.LovelessCodes.StoryForge.metainfo.xml
+      - sed -i "s|FLATPAK_VERSION|$VERSION|g; s|FLATPAK_DATE|$DATE|g" io.github.KomputerNZ.StoryForge.metainfo.xml
       # Frontend dependencies come pre-installed from the node_modules archive.
       - tar -xzf node_modules-x64.tar.gz
       - bun tauri build --no-bundle
       # Install executable
       - install -Dm755 -t /app/StoryForge src-tauri/target/release/StoryForge
       # Install icon
-      - install -Dm644 -t /app/share/icons/hicolor/512x512/apps io.github.LovelessCodes.StoryForge.png
+      - install -Dm644 -t /app/share/icons/hicolor/512x512/apps io.github.KomputerNZ.StoryForge.png
       # Install desktop file
-      - desktop-file-install --dir=/app/share/applications io.github.LovelessCodes.StoryForge.desktop
+      - desktop-file-install --dir=/app/share/applications io.github.KomputerNZ.StoryForge.desktop
       # Install metainfo file
-      - install -Dm644 -t /app/share/metainfo io.github.LovelessCodes.StoryForge.metainfo.xml
+      - install -Dm644 -t /app/share/metainfo io.github.KomputerNZ.StoryForge.metainfo.xml
       # Install license
       - install -Dm644 LICENSE ${FLATPAK_DEST}/share/licenses/${FLATPAK_ID}/StoryForge/LICENSE
